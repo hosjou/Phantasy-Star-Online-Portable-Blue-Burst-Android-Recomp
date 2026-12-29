@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install Python dependencies
-        run: pip install pefile pypcode cmake ninja
+        run: pip install pefile "pypcode==2.0.3" cmake ninja
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3

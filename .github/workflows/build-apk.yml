@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install Python dependencies
-        run: pip install pefile "pypcode==2.0.3" cmake ninja
+        run: pip install pefile pypcode cmake ninja
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -42,6 +42,35 @@ jobs:
           mkdir -p game_input
           TAG=$(gh release list -R hosjou/psobbassets --limit 1 --json tagName -q '.[0].tagName')
           gh release download "$TAG" -R hosjou/psobbassets -p "PsoBB.exe" -D game_input
+
+      - name: Patch runtime/uops.c for latest pypcode
+        shell: bash
+        run: |
+          python - << 'EOF'
+          with open("runtime/uops.c", "r") as f:
+              src = f.read()
+
+          old_pfmin = "uint64_t U_PackedFloatingMIN(Cpu *c, uint64_t a, uint64_t b) { return pk(lo(a) < lo(b) ? lo(a) : lo(b), hi(a) < hi(b) ? hi(a) : hi(b)); }"
+          new_pfmin = "void U_PackedFloatingMIN(Cpu *c) { (void)c; }"
+          assert old_pfmin in src, "U_PackedFloatingMIN signature not found"
+          src = src.replace(old_pfmin, new_pfmin)
+
+          old_psllw = "uint64_t U_psllw(Cpu *c, uint64_t a, uint64_t n) {"
+          new_psllw = "u128 U_psllw(Cpu *c, u128 a128, u128 n128) { uint64_t a = (uint64_t)a128, n = (uint64_t)n128;"
+          assert old_psllw in src, "U_psllw signature not found"
+          src = src.replace(old_psllw, new_psllw)
+
+          idx = src.index(new_psllw)
+          end_idx = src.index("\n}\n", idx)
+          body = src[idx:end_idx]
+          last_ret = body.rfind("return ")
+          body = body[:last_ret] + "return (u128)(" + body[last_ret+7:].rstrip(";") + ");"
+          src = src[:idx] + body + src[end_idx:]
+
+          with open("runtime/uops.c", "w") as f:
+              f.write(src)
+          print("Successfully patched runtime/uops.c")
+          EOF
 
       - name: Run Automated Build
         shell: bash

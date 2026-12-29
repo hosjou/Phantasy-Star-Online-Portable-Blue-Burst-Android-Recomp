@@ -21,27 +21,18 @@ jobs:
       - name: Install Python dependencies
         run: pip install pefile pypcode cmake ninja
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '16.0'
+
       - name: Install Android SDK Platform 37, Build-Tools 36, and NDK 27
         shell: bash
         run: |
           SDK_DIR=$(cygpath -u "$ANDROID_HOME")
-          echo "Using SDK at: $SDK_DIR"
           echo "ANDROID_SDK=$SDK_DIR" >> $GITHUB_ENV
-          
-          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager.bat" 2>/dev/null | head -n 1)
-          if [ -z "$SDKMANAGER" ]; then
-            echo "Fetching latest Windows command-line tools URL..."
-            CMD_ZIP=$(curl -s "https://google.com" | grep -oE 'commandlinetools-win-[0-9]+_latest\.zip' | head -n 1)
-            echo "Downloading $CMD_ZIP..."
-            curl -fL "https://google.com" -o cmdtools.zip
-            mkdir -p "$SDK_DIR/cmdline-tools"
-            python -c "import zipfile; zipfile.ZipFile('cmdtools.zip').extractall('$SDK_DIR/cmdline-tools')"
-            mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager.bat"
-          fi
-          
-          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.2.12479018"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.2.12479018"
           cp -r "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
 
       - name: Download PsoBB.exe from Private Release

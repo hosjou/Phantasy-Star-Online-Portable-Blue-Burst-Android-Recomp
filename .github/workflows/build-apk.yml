@@ -24,16 +24,23 @@ jobs:
       - name: Install Android SDK Platform 37, Build-Tools 36, and NDK 27
         shell: bash
         run: |
-          SDK_DIR="$LOCALAPPDATA/Android/Sdk"
-          mkdir -p "$SDK_DIR"
-          if [ -d "/c/Android/android-sdk" ]; then
-            SDK_DIR="/c/Android/android-sdk"
-          fi
+          SDK_DIR=$(cygpath -u "$ANDROID_HOME")
+          echo "Using SDK at: $SDK_DIR"
           echo "ANDROID_SDK=$SDK_DIR" >> $GITHUB_ENV
-          SDKMANAGER=$(find "$SDK_DIR" /c/Android -name "sdkmanager.bat" 2>/dev/null | head -n 1)
-          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses || true
+          
+          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager.bat" 2>/dev/null | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Downloading Android command-line tools..."
+            curl -L "https://google.com" -o cmdtools.zip
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            unzip -q cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+            mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager.bat"
+          fi
+          
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.2.12479018"
-          ln -sfn "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
+          cp -r "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
 
       - name: Download PsoBB.exe from Private Release
         shell: bash

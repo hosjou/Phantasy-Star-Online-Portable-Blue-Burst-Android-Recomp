@@ -33,7 +33,7 @@ jobs:
             echo "Downloading Android command-line tools..."
             curl -L "https://google.com" -o cmdtools.zip
             mkdir -p "$SDK_DIR/cmdline-tools"
-            unzip -q cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+            python -c "import zipfile; zipfile.ZipFile('cmdtools.zip').extractall('$SDK_DIR/cmdline-tools')"
             mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
             SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager.bat"
           fi

@@ -34,12 +34,12 @@ jobs:
         run: |
           sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018"
 
-      - name: Download PsoBB.exe
+      - name: Download PsoBB.exe from Private Release
         env:
-          PSOBB_EXE_URL: ${{ secrets.PSOBB_EXE_URL }}
+          GH_TOKEN: ${{ secrets.ASSETS_TOKEN }}
         run: |
           mkdir -p game_input
-          curl -L "$PSOBB_EXE_URL" -o game_input/PsoBB.exe
+          gh release download v1.0 -R YOUR_USERNAME/psobb-assets -p "PsoBB.exe" -D game_input
 
       - name: Run Automated Build
         env:

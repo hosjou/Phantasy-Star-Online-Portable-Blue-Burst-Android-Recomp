@@ -30,7 +30,9 @@ jobs:
           
           SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager.bat" 2>/dev/null | head -n 1)
           if [ -z "$SDKMANAGER" ]; then
-            echo "Downloading Android command-line tools..."
+            echo "Fetching latest Windows command-line tools URL..."
+            CMD_ZIP=$(curl -s "https://google.com" | grep -oE 'commandlinetools-win-[0-9]+_latest\.zip' | head -n 1)
+            echo "Downloading $CMD_ZIP..."
             curl -fL "https://google.com" -o cmdtools.zip
             mkdir -p "$SDK_DIR/cmdline-tools"
             python -c "import zipfile; zipfile.ZipFile('cmdtools.zip').extractall('$SDK_DIR/cmdline-tools')"

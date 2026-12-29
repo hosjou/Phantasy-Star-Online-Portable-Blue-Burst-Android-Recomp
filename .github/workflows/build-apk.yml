@@ -27,12 +27,10 @@ jobs:
       - name: Install Python dependencies
         run: pip install pefile pypcode cmake ninja
 
-      - name: Set up Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK Platform 37, Build-Tools 36, and NDK 27
+      - name: Install Android SDK Platform 37, Build-Tools 36, and NDK 27
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018"
 
       - name: Download PsoBB.exe from Private Release
         env:
@@ -40,7 +38,7 @@ jobs:
         run: |
           mkdir -p game_input
           gh release download v1.0 -R hosjou/psobb-assets -p "PsoBB.exe" -D game_input
-
+          
       - name: Run Automated Build
         env:
           ANDROID_SDK: ${{ env.ANDROID_HOME }}

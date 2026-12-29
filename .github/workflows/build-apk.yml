@@ -52,7 +52,7 @@ jobs:
         env:
           ANDROID_SDK: ${{ env.ANDROID_HOME }}
         run: |
-          chmod +x make_apk.sh build_apk.sh build.sh
+          find . -name "*.sh" -exec chmod +x {} +
           ./make_apk.sh "game_input/PsoBB.exe"
 
       - name: Upload Built APK & Clean Exe

@@ -36,10 +36,10 @@ jobs:
 
       - name: Download PsoBB.exe from Private Release
         env:
-          GH_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+          GH_TOKEN: ${{ secrets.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 }}
         run: |
           mkdir -p game_input
-          gh release download v1.0 -R YOUR_USERNAME/psobb-assets -p "PsoBB.exe" -D game_input
+          gh release download v1.0 -R hosjou/psobb-assets -p "PsoBB.exe" -D game_input
 
       - name: Run Automated Build
         env:

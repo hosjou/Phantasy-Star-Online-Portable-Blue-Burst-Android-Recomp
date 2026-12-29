@@ -1,0 +1,57 @@
+name: Build PSOBB Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: pip install pefile pypcode cmake ninja
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK Platform 37, Build-Tools 36, and NDK 27
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018"
+
+      - name: Download PsoBB.exe
+        env:
+          PSOBB_EXE_URL: ${{ secrets.PSOBB_EXE_URL }}
+        run: |
+          mkdir -p game_input
+          curl -L "$PSOBB_EXE_URL" -o game_input/PsoBB.exe
+
+      - name: Run Automated Build
+        env:
+          ANDROID_SDK: ${{ env.ANDROID_HOME }}
+        run: |
+          chmod +x make_apk.sh build_apk.sh build.sh
+          ./make_apk.sh "game_input/PsoBB.exe"
+
+      - name: Upload Built APK & Clean Exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: psobb-android-build
+          path: |
+            build/psobb.apk
+            build/PsoBB_clean.exe
